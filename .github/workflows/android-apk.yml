@@ -36,6 +36,8 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Configure Android camera permission
+        run: node scripts/patch-android.js
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
