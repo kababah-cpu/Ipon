@@ -1,32 +1,30 @@
-# Ipon — Computational Camera
+# Ipon Camera
 
-A browser-based computational camera prototype with a matte-dark, iPhone-inspired viewfinder.
+Ipon is being rebuilt as a native Android camera app. The Android application now lives in `android-native/` and uses CameraX directly — it does not render the camera through a WebView.
 
-## Run locally
+## Native Android build
 
-Camera access requires a secure context. Serve this directory over HTTPS or localhost. For a quick local preview:
+The APK is built by GitHub Actions:
 
-```bash
-python3 -m http.server 8000
-```
+1. Open the [Android build workflow](https://github.com/kababah-cpu/Ipon/actions/workflows/android-apk.yml).
+2. Select the latest successful run.
+3. Download the `ipon-camera-native-debug-apk` artifact and extract `app-debug.apk`.
 
-Then open http://localhost:8000 and grant camera permission. Calibration scenes and photo upload work without camera permission.
+The project uses Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Java 17 and CameraX 1.4.1.
 
-## Included
+## Native camera pipeline
 
-- Live 48-bin luminance histogram, highlight clipping, shadow crush, dynamic-range estimate, subject/background metering and scene classification.
-- Auto Balance and Pro Manual controls for EV, shutter reference, ISO reference, HDR strength, shadow lift, highlight guard and gray-world AWB toggle.
-- WebGL edge-aware local tone-mapping preview with a CPU fallback for full-resolution still processing.
-- Single-frame capture (uses ImageCapture.takePhoto() where supported; otherwise captures the current video frame), original and balanced JPEG exports, and a comparison wipe.
-- Focus reticle, AE/AF hold, thirds grid, front/rear switch, torch and zoom controls where exposed by the device.
-- Built-in calibration scenes and local image upload.
+- CameraX PreviewView for the live camera feed.
+- CameraX ImageCapture for JPEG capture saved to Pictures/Ipon.
+- CameraX ImageAnalysis on a low-resolution YUV stream, using latest-frame backpressure and sparse luminance sampling.
+- Highlight-aware exposure compensation: bright percentile measurements apply a small negative exposure correction when highlights approach clipping. A modest positive correction is allowed only in clearly dark scenes.
+- Hardware AE remains active; this is exposure bias, not fabricated HDR or a brightness filter.
+- Native camera switching, zoom and torch controls when supported by the selected lens.
 
-## Important browser and imaging limitations
+## Exposure philosophy
 
-This is a web prototype, not a native Camera2/AVFoundation implementation. Browser support for hardware exposure compensation, ISO, exposure time, focus and torch varies; unsupported controls remain software-side or best-effort. The shutter and ISO sliders are manual reference values in this web build, not guaranteed hardware settings. Browser scheduling, camera drivers and device performance mean the 200 ms analysis and 60 fps targets are goals, not guaranteed on every device. The preview shader uses a bilateral neighborhood approximation; the full-resolution export uses a CPU tone-mapping fallback. It does not perform multi-frame averaging.
+The goal is a natural photograph, not an aggressively lifted image. The app protects bright detail first and avoids global shadow lifting that makes the image look flat or washed out. A single exposure cannot recover detail that the sensor has already clipped; multi-frame HDR would need to be implemented separately and is hardware/scene dependent.
 
-Camera access requires HTTPS (except localhost). Images are processed locally in the browser; this app does not upload photos to a server.
+## Legacy prototype
 
-## Project structure
-
-- `index.html` — self-contained UI, camera handling, metering, WebGL preview and capture/export pipeline.
+`index.html` remains in the repository as the original browser prototype for reference. It is no longer used to build the Android APK.
