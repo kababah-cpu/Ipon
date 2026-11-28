@@ -1,13 +1,10 @@
-name: Build Ipon Android APK
+name: Build Ipon Native Android APK
 
 on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - 'scripts/**'
+      - 'android-native/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -16,36 +13,26 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build native CameraX APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install dependencies
-        run: npm install
-      - name: Prepare web assets
-        run: npm run build
-      - name: Generate Android project
-        run: npx cap add android
-      - name: Configure Android camera permission
-        run: node scripts/patch-android.js
-      - name: Sync Android project
-        run: npx cap sync android
-      - name: Build debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build native Android app
+        run: gradle -p android-native assembleDebug
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: ipon-camera-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ipon-camera-native-debug-apk
+          path: android-native/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
